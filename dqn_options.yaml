@@ -1,0 +1,40 @@
+# DQN agent configuration for PendulumEnv  (MATLAB rlDQNAgentOptions style)
+
+env:
+  name: pendulum
+
+runtime:
+  mode: train                     # train | test
+  model_path: ./model/dqn
+  save_frequency: 100
+  test_episodes: 10
+  num_workers: 8                  # >1 enables parallel training
+  parallel_mode: sync             # sync | async  (mirrors sac_v2 / sac_v2_gru)
+
+logging:
+  tensorboard_dir: ./logs/dqn
+  reward_window: 10
+
+training:
+  experience_buffer_length: 100000
+  batch_size: 256
+  num_warm_start_steps: 256      # steps before learning starts (rlDQNAgentOptions WarmStartSteps)
+  num_epoch: 1                    # number of epochs per learning call (MATLAB NumEpoch)
+  max_mini_batch_per_epoch: 25     # mini-batches sampled per epoch (MATLAB MaxMiniBatchPerEpoch)
+  learn_every_n_episodes: 1       # learning triggered every N training episodes (MATLAB parallel stride)
+  discount_factor: 0.99
+  target_update_frequency: 1      # apply target update every N gradient steps (MATLAB TargetUpdateFrequency)
+  target_smooth_factor: 0.001       # soft-update tau; 1.0 = hard copy (MATLAB TargetSmoothFactor default)
+  gradient_threshold: 5           # gradient clipping (inf = disabled)
+  max_episodes: 3000
+  max_steps_per_episode: 400
+
+epsilon:
+  start: 1.0
+  end: 0.1
+  decay: 5.0e-5                  # subtracted from epsilon each step: ε = max(end, ε - decay)
+
+network:
+  hidden_dim: 256
+  num_hidden_layers: 2            # number of hidden layers in the Q-network (critic)
+  learn_rate: 5.0e-3

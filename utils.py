@@ -4,7 +4,7 @@ Sync the functions name with matlab and numpy functions.
 """
 import random
 import numpy as np
-from numpy import rad2deg, deg2rad, sum, pi, dot, mod, sign, sin, cos, arccos, tanh, sqrt, arctan2
+from numpy import rad2deg, deg2rad, sum, pi, dot, mod, sign, sin, cos, arccos, tanh, sqrt, arctan2, hypot, tan
 
 def rand():
     return random.random()
@@ -27,15 +27,8 @@ def atan2(val1, val2):
 def norm(a):
     return np.linalg.norm(a)
 
-
-def mix_motor_action(action):
-    """Mix raw 4-motor commands into obs/replay format (matches quad_nav / MATLAB)."""
-    a = np.asarray(action, dtype=np.float64).reshape(-1)
-    u0 = a[0] + a[1] + a[2] + a[3]
-    u1 = a[0] - a[1] + a[2] - a[3]
-    u2 = a[0] - a[1] - a[2] + a[3]
-    u3 = a[0] + a[1] - a[2] - a[3]
-    return np.array([u0 / 4, u1 / 4, u2 / 4, u3 / 4], dtype=np.float64)
+def tand(val):
+    return tan(deg2rad(val))
 
 def normalize_deg(val):
     return mod(val + 180, 360) - 180
@@ -304,6 +297,7 @@ def export_csv(csv_file: str | Path, row: dict) -> None:
     process.
     """
     csv_path = Path(csv_file)
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
 
     # 1️⃣ Thread‑level guard – prevents two calls *in the same process* from
     #     stepping on each other before we even touch the OS lock.
