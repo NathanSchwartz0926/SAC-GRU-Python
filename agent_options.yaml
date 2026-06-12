@@ -1,0 +1,102 @@
+# Feedforward SAC agent configuration (MATLAB rlSACAgentOptions + MLP networks)
+
+env:
+  name: ball_balance
+  num_workers: 8                    # each spawned process loads its own DLL copy
+  worker_use_gpu: false             # rollout on CPU; main process uses GPU for learning
+  normalize_actions: true
+  action_range: 1.0
+  ball_balance:
+    dll_path: null                  # null -> Ball_balance_env_win64.dll next to ball_balance_env.py
+    rl_dt: 0.01                     # RL step time (10 internal DLL steps at 0.001 s)
+    max_episode_steps: null         # null -> use training.max_steps_per_episode
+
+runtime:
+  mode: train
+  use_gpu: true
+  device: 0
+  model_path: ./model/sac_v2
+  save_frequency: 100
+  deterministic: false
+  test_episodes: 10
+
+logging:
+  tensorboard_dir: ./logs/sac_v2
+  reward_window: 100
+
+evaluation:
+  eval_frequency: 100
+  eval_num_episodes: 3
+  eval_statistic: mean
+  eval_deterministic: true
+
+training:
+  experience_buffer_length: 100000
+  mini_batch_size: 256
+  learning_frequency: -1
+  learn_every_n_episodes: 1
+  log_per_gradient_step: true
+  num_warm_start_steps: 256
+  num_random_action_steps: 0
+  num_epoch: 1
+  max_mini_batch_per_epoch: 25
+  discount_factor: 0.99
+  target_smooth_factor: 0.005
+  max_episodes: 10000
+  max_steps_per_episode: 1000
+  reward_scale: 1.0
+  policy_update_frequency: 1
+  target_update_frequency: 1
+
+entropy:
+  weight: 1.0
+  target_entropy: null
+  auto_tune: true
+
+hidden_units: null
+
+actor:
+  network:
+    type: matlab_mlp_sac
+    hidden_dim: 64
+    init_w: 0.003
+    log_std_min: -20
+    log_std_max: 2
+  optimizer:
+    learn_rate: 3.0e-4
+    l2_regularization: 1.0e-4
+    gradient_threshold: .inf
+    gradient_threshold_method: l2norm
+    algorithm: adam
+    adam:
+      epsilon: 1.0e-8
+      beta1: 0.9
+      beta2: 0.999
+
+critic:
+  network:
+    type: matlab_mlp_sac
+    hidden_dim: 64
+    init_w: 0.003
+  optimizer:
+    learn_rate: 3.0e-4
+    l2_regularization: 1.0e-4
+    gradient_threshold: .inf
+    gradient_threshold_method: l2norm
+    algorithm: adam
+    adam:
+      epsilon: 1.0e-8
+      beta1: 0.9
+      beta2: 0.999
+
+alpha:
+  optimizer:
+    learn_rate: 3.0e-4
+    l2_regularization: 0.0
+    gradient_threshold: .inf
+    gradient_threshold_method: l2norm
+    algorithm: adam
+    adam:
+      epsilon: 1.0e-8
+      beta1: 0.9
+      beta2: 0.999
